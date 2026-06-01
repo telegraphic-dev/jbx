@@ -24,9 +24,16 @@ Core `jbx` commands for writing, checking, testing, running, packaging, and auto
 - [`fetch`](/docs/commands/fetch/) — Download artifacts and print classpath or dependency coordinates.
 - [`info`](/docs/commands/info/) — Print parsed directives and derived metadata from Java sources.
 
+- [`export`](/docs/commands/export/) — Export local, portable, or native runnable artifacts.
+- [`publish`](/docs/commands/publish/) — Publish Java projects to Maven repositories, including Maven Central.
+- [`install`](/docs/commands/install/) — Install the current project into a Maven repository layout.
+- [`graph`](/docs/commands/graph/) — Dump JavaParser native AST JSON or import it back to Java source.
+- [`skill`](/docs/commands/skill/) — List and print version-matched bundled agent skills.
+- [`jdk`](/docs/commands/jdk/) — List, install, and locate JDKs used by jbx.
+
 ## Best-effort JBang compatibility
 
-These commands preserve familiar JBang shapes for migration and script interoperability, but they are not the core development loop. They are implemented at a best-effort compatibility level: use them when they match your existing JBang workflow, and expect deterministic `jbx` behavior rather than byte-for-byte JBang cloning.
+These commands preserve familiar JBang shapes for migration and script interoperability, but they are not the core `jbx` workflow. They are implemented at a best-effort compatibility level: use them when they match your existing JBang workflow, and expect deterministic `jbx` behavior rather than byte-for-byte JBang cloning.
 
 - [`cache`](/docs/commands/cache/) — Inspect or clear compiled-script cache paths and entries.
 - [`trust`](/docs/commands/trust/) — Pin, list, remove, or clear trusted hashes for remote scripts.
@@ -35,10 +42,3 @@ These commands preserve familiar JBang shapes for migration and script interoper
 - [`catalog`](/docs/commands/catalog/) — Add and list external catalogs in jbang-catalog.json.
 - [`template`](/docs/commands/template/) — List built-in and imported templates for jbx init.
 - [`init`](/docs/commands/init/) — Create Java sources from built-in or imported templates.
-
-- [`export`](/docs/commands/export/) — Export local, portable, or native runnable artifacts.
-- [`publish`](/docs/commands/publish/) — Publish Java projects to Maven repositories, including Maven Central.
-- [`install`](/docs/commands/install/) — Install the current project into a Maven repository layout.
-- [`graph`](/docs/commands/graph/) — Dump JavaParser native AST JSON or import it back to Java source.
-- [`skill`](/docs/commands/skill/) — List and print version-matched bundled agent skills.
-- [`jdk`](/docs/commands/jdk/) — List, install, and locate JDKs used by jbx.
