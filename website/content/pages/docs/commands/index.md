@@ -7,9 +7,9 @@ description: Reference for every jbx command, with examples, arguments, JSON not
 
 Start here when you know the task but not the exact command. Pick a command from the list or search the command menu.
 
-## Development loop
+## jbx
 
-Use these first when writing, checking, testing, and running Java code with `jbx`:
+Core `jbx` commands for writing, checking, testing, running, packaging, and automating Java code:
 
 - [`run`](/docs/commands/run/) — Run Java source or Maven artifact
 - [`build`](/docs/commands/build/) — Compile Java source without running it
@@ -35,8 +35,6 @@ These commands preserve familiar JBang shapes for migration and script interoper
 - [`catalog`](/docs/commands/catalog/) — Add and list external catalogs in jbang-catalog.json.
 - [`template`](/docs/commands/template/) — List built-in and imported templates for jbx init.
 - [`init`](/docs/commands/init/) — Create Java sources from built-in or imported templates.
-
-## Packaging, agent, and advanced tooling
 
 - [`export`](/docs/commands/export/) — Export local, portable, or native runnable artifacts.
 - [`publish`](/docs/commands/publish/) — Publish Java projects to Maven repositories, including Maven Central.

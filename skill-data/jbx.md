@@ -40,9 +40,9 @@ Use `--progress auto|always|never` to control those messages. Auto mode is quiet
 
 ## Command pages
 
-### Development loop
+### jbx
 
-Use these first when writing, checking, testing, and running Java code with `jbx`:
+Core `jbx` commands for writing, checking, testing, running, packaging, and automating Java code:
 
 - [`run`](/docs/commands/run/) — Compile and run one Java source file or launch a Maven executable artifact, including Java 25 compact scripts, with JBang-style directives and CLI overrides.
 - [`build`](/docs/commands/build/) — Compile a script into the jbx cache without running it.
@@ -68,8 +68,6 @@ These commands preserve familiar JBang shapes for migration and script interoper
 - [`catalog`](/docs/commands/catalog/) — Add and list external catalogs in `jbang-catalog.json`.
 - [`template`](/docs/commands/template/) — List built-in and imported templates for `jbx init`.
 - [`init`](/docs/commands/init/) — Create Java sources from built-in or imported templates.
-
-### Packaging, agent, and advanced tooling
 
 - [`export`](/docs/commands/export/) — Export local, portable, or native runnable artifacts.
 - [`publish`](/docs/commands/publish/) — Publish Java projects to Maven repositories, including Maven Central.
