@@ -64,6 +64,95 @@ public class Tool {
     fs::read(jar_path).unwrap()
 }
 
+fn build_runtime_dependency_jar(tmp: &tempfile::TempDir) -> Vec<u8> {
+    let source_dir = tmp.path().join("dep-src/dev/telegraphic/dependency");
+    let classes_dir = tmp.path().join("dep-classes");
+    fs::create_dir_all(&source_dir).unwrap();
+    fs::create_dir_all(&classes_dir).unwrap();
+    let source = source_dir.join("Message.java");
+    fs::write(
+        &source,
+        r#"
+package dev.telegraphic.dependency;
+
+public class Message {
+  public static String text() {
+    return "dependency-ok";
+  }
+}
+"#,
+    )
+    .unwrap();
+
+    let mut javac = Command::new("javac");
+    javac.arg("-d").arg(&classes_dir).arg(&source);
+    command_output(javac);
+
+    let jar_path = tmp.path().join("message-lib-1.0.0.jar");
+    let mut jar = Command::new("jar");
+    jar.arg("--create")
+        .arg("--file")
+        .arg(&jar_path)
+        .arg("-C")
+        .arg(&classes_dir)
+        .arg(".");
+    command_output(jar);
+
+    fs::read(jar_path).unwrap()
+}
+
+fn build_executable_jar_using_dependency(
+    tmp: &tempfile::TempDir,
+    dependency_jar: &[u8],
+) -> Vec<u8> {
+    let dependency_path = tmp.path().join("message-lib-1.0.0.jar");
+    fs::write(&dependency_path, dependency_jar).unwrap();
+
+    let source_dir = tmp.path().join("tool-with-dep-src/dev/telegraphic/tool");
+    let classes_dir = tmp.path().join("tool-with-dep-classes");
+    fs::create_dir_all(&source_dir).unwrap();
+    fs::create_dir_all(&classes_dir).unwrap();
+    let source = source_dir.join("Tool.java");
+    fs::write(
+        &source,
+        r#"
+package dev.telegraphic.tool;
+
+import dev.telegraphic.dependency.Message;
+
+public class Tool {
+  public static void main(String[] args) {
+    System.out.println(Message.text() + " " + String.join(",", args));
+  }
+}
+"#,
+    )
+    .unwrap();
+
+    let mut javac = Command::new("javac");
+    javac
+        .arg("-cp")
+        .arg(&dependency_path)
+        .arg("-d")
+        .arg(&classes_dir)
+        .arg(&source);
+    command_output(javac);
+
+    let jar_path = tmp.path().join("dependent-tool-1.0.0.jar");
+    let mut jar = Command::new("jar");
+    jar.arg("--create")
+        .arg("--file")
+        .arg(&jar_path)
+        .arg("--main-class")
+        .arg("dev.telegraphic.tool.Tool")
+        .arg("-C")
+        .arg(&classes_dir)
+        .arg(".");
+    command_output(jar);
+
+    fs::read(jar_path).unwrap()
+}
+
 fn serve_files(files: HashMap<&'static str, Vec<u8>>) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -133,6 +222,73 @@ fn jbx_runs_executable_jar_from_gav_shorthand() {
     assert_eq!(
         String::from_utf8_lossy(&output.stdout).trim(),
         "jbx jay,box"
+    );
+}
+
+#[test]
+fn jbx_runs_manifest_main_tool_with_runtime_dependencies_on_classpath() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dependency_jar = build_runtime_dependency_jar(&tmp);
+    let tool_jar = build_executable_jar_using_dependency(&tmp, &dependency_jar);
+    let dependency_pom = br#"
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.telegraphic</groupId>
+  <artifactId>message-lib</artifactId>
+  <version>1.0.0</version>
+</project>
+"#
+    .to_vec();
+    let tool_pom = br#"
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>dev.telegraphic</groupId>
+  <artifactId>dependent-tool</artifactId>
+  <version>1.0.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>dev.telegraphic</groupId>
+      <artifactId>message-lib</artifactId>
+      <version>1.0.0</version>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
+</project>
+"#
+    .to_vec();
+    let repo = serve_files(HashMap::from([
+        (
+            "/dev/telegraphic/dependent-tool/1.0.0/dependent-tool-1.0.0.pom",
+            tool_pom,
+        ),
+        (
+            "/dev/telegraphic/dependent-tool/1.0.0/dependent-tool-1.0.0.jar",
+            tool_jar,
+        ),
+        (
+            "/dev/telegraphic/message-lib/1.0.0/message-lib-1.0.0.pom",
+            dependency_pom,
+        ),
+        (
+            "/dev/telegraphic/message-lib/1.0.0/message-lib-1.0.0.jar",
+            dependency_jar,
+        ),
+    ]));
+
+    let output = jbx_command()
+        .arg("--repo")
+        .arg(format!("local={repo}"))
+        .arg("--cache-dir")
+        .arg(tmp.path().join("cache-dependent-tool"))
+        .arg("dev.telegraphic:dependent-tool:1.0.0")
+        .arg("plain")
+        .output()
+        .expect("failed to run jbx Maven executable with runtime dependency");
+
+    assert_success(&output);
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout).trim(),
+        "dependency-ok plain"
     );
 }
 
