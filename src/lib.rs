@@ -13,17 +13,12 @@ pub mod jdk;
 pub mod maven_tool;
 pub mod resolver;
 
-#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+#[derive(Debug, Copy, Clone, Default, Eq, PartialEq)]
 pub enum ProgressMode {
+    #[default]
     Auto,
     Always,
     Never,
-}
-
-impl Default for ProgressMode {
-    fn default() -> Self {
-        Self::Auto
-    }
 }
 
 #[derive(Debug, Copy, Clone, Default, Eq, PartialEq)]
